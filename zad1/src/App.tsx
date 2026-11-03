@@ -1,156 +1,158 @@
-import Albums from './components/Albums'
-import Books from './components/Books'
-import CollapsibleSection from './components/CollapsibleSection'
-import Movies from './components/Movies'
-import {useState} from 'react'
-import {
-  albumWithMostSongs,
-  albums,
-  books,
-  booksByReleaseYear,
-  movies,
-  moviesAfter2010,
-} from './data'
+import { useState } from 'react'
+
+type Task = {
+  id: number
+  title: string
+  completed: boolean
+}
 
 function App() {
-  const[moviesearch, setmoviesearch] = useState('')
-  const[booksearch, setbooksearch] = useState('')
-  const[albumsearch, setalbumsearch] = useState('')
+  const initialTasks: Task[] = [
+    { id: 1, title: 'zrobic', completed: false },
+    { id: 2, title: 'zadanie', completed: true },
+    { id: 3, title: 'pzaw', completed: false },
+  ]
 
-  const filteredmovies = movies.filter((movie) =>
-  movie.title.toLowerCase().includes(moviesearch.toLowerCase()))
+  const [tasks, setTasks] = useState(initialTasks)
+  const [filter, setFilter] = useState('all')
+  const [sort, setSort] = useState('original')
+  const [newTask, setNewTask] = useState('')
+  // const [foundTask, setFoundTask] = useState('')
+
+  function toggleTask(id: number) {
+    setTasks(tasks.map(task => {
+      if (task.id === id) {
+        return { ...task, completed: !task.completed }
+      }
+
+      return task
+    }))
+  }
+
+  function addTask() {
+    if (newTask === '') {
+      return
+    }
+
+    const task: Task = {
+      id: tasks.length + 1,
+      title: newTask,
+      completed: false,
+    }
+
+    setTasks([...tasks, task])
+    setNewTask('')
+  }
+
+  function deleteTask(id: number) {
+    setTasks(tasks.filter(task => task.id !== id))
+  }
+
+
+  function deleteCompleted() {
+    setTasks(tasks.filter(task => task.completed === false))
+  }
+
+  let displayedTasks = tasks.filter(task => {
+    if (filter === 'completed') {
+      return task.completed === true
+    }
+
+    if (filter === 'notCompleted') {
+      return task.completed === false
+    }
+
+    return true
+  })
+
+  if (sort === 'alphabetical') {
+    displayedTasks = [...displayedTasks].sort((a, b) =>
+      a.title.localeCompare(b.title)
+    )
+  }
+
+  if (sort === 'status') {
+    displayedTasks = [...displayedTasks].sort((a, b) => {
+      if (a.completed === b.completed) {
+        return 0
+      }
+
+      if (a.completed === false) {
+        return -1
+      }
+
+      return 1
+    })
+  }
+
+  const unfinishedTasks = tasks.filter(
+    task => task.completed === false
+  ).length
+
   return (
-    <main className="container py-4">
+    <main>
+      <h1>Lista zadań</h1>
 
+      <p>Liczba niewykonanych zadań: {unfinishedTasks}</p>
+      {/* <input
+        type="text"
+        value={foundTask}
+        placeholder="Wpisz co wyszukać"
+        onChange={event => setFoundTask(event.target.value)}
+      /> */}
       <input
         type="text"
-        className="form-control"
-        placeholder="Wpisz tytuł"
-        value = {moviesearch}
-        onChange ={(event) => {
-          setmoviesearch(event.target.value)
-          console.log(event.target.value)
-        }}
+        value={newTask}
+        placeholder="Wpisz co dodać"
+        onChange={event => setFilter(event.target.value)}
       />
-      <p>Wpisany tekst: {moviesearch}</p>
-      <CollapsibleSection title="Filmy">
-        <div className="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
-          {filteredmovies.map((movie) => (
-            <div className="col" key={movie.title}>
-              <Movies
-                source={movie.source}
-                title={movie.title}
-                releaseYear={movie.releaseYear}
-                rating={movie.rating}
-              />
-            </div>
-          ))}
-        </div>
-        {filteredmovies.length === 0 && (
-          <p className="mt-3">Nie znaleziono filmów</p>
-        )}
-      </CollapsibleSection>
 
-      <CollapsibleSection title="Filmy wydane po 2010 roku">
-        <div className="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
-          {moviesAfter2010.map((movie) => (
-            <div className="col" key={movie.title}>
-              <Movies
-                source={movie.source}
-                title={movie.title}
-                releaseYear={movie.releaseYear}
-                rating={movie.rating}
-              />
-            </div>
-          ))}
-        </div>
-      </CollapsibleSection>
-  
-      <input
-        type="text"
-        className="form-control"
-        placeholder="Wpisz tytuł"
-        value = {booksearch}
-        onChange ={(event) => {
-          setbooksearch(event.target.value)
-          console.log(event.target.value)
-        }}
-      />
-      <p>Wpisany tekst: {booksearch}</p>
-      <CollapsibleSection title="Książki">
-        <div className="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
-          {books.map((book) => (
-            <div className="col" key={book.title}>
-              <Books
-                source={book.source}
-                title={book.title}
-                releaseYear={book.releaseYear}
-                pages={book.pages}
-              />
-            </div>
-          ))}
-        </div>
-      </CollapsibleSection>
+      <button onClick={addTask}>Dodaj zadanie</button>
 
-      <CollapsibleSection title="Książki od najnowszego wydania">
-        <div className="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
-          {booksByReleaseYear.map((book) => (
-            <div className="col" key={book.title}>
-              <Books
-                source={book.source}
-                title={book.title}
-                releaseYear={book.releaseYear}
-                pages={book.pages}
-              />
-            </div>
-          ))}
-        </div>
-      </CollapsibleSection>
-        <input
-          type="text"
-          className="form-control"
-          placeholder="Wpisz tytuł"
-          value = {albumsearch}
-          onChange ={(event) => {
-            setalbumsearch(event.target.value)
-            console.log(event.target.value)
-          }}
-        />
-        <p>Wpisany tekst: {albumsearch}</p>
-      <CollapsibleSection title="Albumy">
-        <div className="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
-          {albums.map((album) => (
-            <div className="col" key={album.title}>
-              <Albums
-                source={album.source}
-                title={album.title}
-                artist={album.artist}
-                genre={album.genre}
-                releaseYear={album.releaseYear}
-                songs={album.songs}
-              />
-            </div>
-          ))}
-        </div>
-      </CollapsibleSection>
+      <h3>Filtrowanie</h3>
 
-      <CollapsibleSection title="Album z największą liczbą utworów">
-        <div className="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
-          <div className="col" key={albumWithMostSongs.title}>
-            <Albums
-              source={albumWithMostSongs.source}
-              title={albumWithMostSongs.title}
-              artist={albumWithMostSongs.artist}
-              genre={albumWithMostSongs.genre}
-              releaseYear={albumWithMostSongs.releaseYear}
-              songs={albumWithMostSongs.songs}
+      <select
+        value={filter}
+        onChange={event => setFilter(event.target.value)}
+      >
+        <option value="all">Wszystkie</option>
+        <option value="completed">Wykonane</option>
+        <option value="notCompleted">Niewykonane</option>
+      </select>
+
+      <h3>Sortowanie</h3>
+
+      <select
+        value={sort}
+        onChange={event => setSort(event.target.value)}
+      >
+        <option value="original">Oryginalny porządek</option>
+        <option value="alphabetical">Alfabetycznie</option>
+        <option value="status">Według stanu</option>
+      </select>
+
+      <ul>
+        {displayedTasks.map(task => (
+          <li key={task.id}>
+            <input
+              type="checkbox"
+              checked={task.completed}
+              onChange={() => toggleTask(task.id)}
             />
-          </div>
-        </div>
-      </CollapsibleSection>
+            <span>{task.title}</span>
+            <button onClick={() => deleteTask(task.id)}>
+              Usuń
+            </button>
+          </li>
+        ))}
+      </ul>
+
+
+      <button onClick={deleteCompleted}>
+        Usuń wykonane
+      </button>
     </main>
   )
-
 }
 
 export default App
