@@ -1,156 +1,139 @@
-import Albums from './components/Albums'
-import Books from './components/Books'
-import CollapsibleSection from './components/CollapsibleSection'
-import Movies from './components/Movies'
-import {useState} from 'react'
-import {
-  albumWithMostSongs,
-  albums,
-  books,
-  booksByReleaseYear,
-  movies,
-  moviesAfter2010,
-} from './data'
+import { useState } from "react";
 
-function App() {
-  const[moviesearch, setmoviesearch] = useState('')
-  const[booksearch, setbooksearch] = useState('')
-  const[albumsearch, setalbumsearch] = useState('')
-
-  const filteredmovies = movies.filter((movie) =>
-  movie.title.toLowerCase().includes(moviesearch.toLowerCase()))
-  return (
-    <main className="container py-4">
-
-      <input
-        type="text"
-        className="form-control"
-        placeholder="Wpisz tytuł"
-        value = {moviesearch}
-        onChange ={(event) => {
-          setmoviesearch(event.target.value)
-          console.log(event.target.value)
-        }}
-      />
-      <p>Wpisany tekst: {moviesearch}</p>
-      <CollapsibleSection title="Filmy">
-        <div className="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
-          {filteredmovies.map((movie) => (
-            <div className="col" key={movie.title}>
-              <Movies
-                source={movie.source}
-                title={movie.title}
-                releaseYear={movie.releaseYear}
-                rating={movie.rating}
-              />
-            </div>
-          ))}
-        </div>
-        {filteredmovies.length === 0 && (
-          <p className="mt-3">Nie znaleziono filmów</p>
-        )}
-      </CollapsibleSection>
-
-      <CollapsibleSection title="Filmy wydane po 2010 roku">
-        <div className="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
-          {moviesAfter2010.map((movie) => (
-            <div className="col" key={movie.title}>
-              <Movies
-                source={movie.source}
-                title={movie.title}
-                releaseYear={movie.releaseYear}
-                rating={movie.rating}
-              />
-            </div>
-          ))}
-        </div>
-      </CollapsibleSection>
-  
-      <input
-        type="text"
-        className="form-control"
-        placeholder="Wpisz tytuł"
-        value = {booksearch}
-        onChange ={(event) => {
-          setbooksearch(event.target.value)
-          console.log(event.target.value)
-        }}
-      />
-      <p>Wpisany tekst: {booksearch}</p>
-      <CollapsibleSection title="Książki">
-        <div className="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
-          {books.map((book) => (
-            <div className="col" key={book.title}>
-              <Books
-                source={book.source}
-                title={book.title}
-                releaseYear={book.releaseYear}
-                pages={book.pages}
-              />
-            </div>
-          ))}
-        </div>
-      </CollapsibleSection>
-
-      <CollapsibleSection title="Książki od najnowszego wydania">
-        <div className="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
-          {booksByReleaseYear.map((book) => (
-            <div className="col" key={book.title}>
-              <Books
-                source={book.source}
-                title={book.title}
-                releaseYear={book.releaseYear}
-                pages={book.pages}
-              />
-            </div>
-          ))}
-        </div>
-      </CollapsibleSection>
-        <input
-          type="text"
-          className="form-control"
-          placeholder="Wpisz tytuł"
-          value = {albumsearch}
-          onChange ={(event) => {
-            setalbumsearch(event.target.value)
-            console.log(event.target.value)
-          }}
-        />
-        <p>Wpisany tekst: {albumsearch}</p>
-      <CollapsibleSection title="Albumy">
-        <div className="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
-          {albums.map((album) => (
-            <div className="col" key={album.title}>
-              <Albums
-                source={album.source}
-                title={album.title}
-                artist={album.artist}
-                genre={album.genre}
-                releaseYear={album.releaseYear}
-                songs={album.songs}
-              />
-            </div>
-          ))}
-        </div>
-      </CollapsibleSection>
-
-      <CollapsibleSection title="Album z największą liczbą utworów">
-        <div className="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
-          <div className="col" key={albumWithMostSongs.title}>
-            <Albums
-              source={albumWithMostSongs.source}
-              title={albumWithMostSongs.title}
-              artist={albumWithMostSongs.artist}
-              genre={albumWithMostSongs.genre}
-              releaseYear={albumWithMostSongs.releaseYear}
-              songs={albumWithMostSongs.songs}
-            />
-          </div>
-        </div>
-      </CollapsibleSection>
-    </main>
-  )
-
+interface FormData {
+  name: string;
+  race: string;
+  characterClass: string;
+  level: number;
+  description: string;
+  isPublic: boolean;
 }
 
-export default App
+function CharacterForm() {
+  const [formData, setFormData] = useState<FormData>({
+    name: "",
+    race: "",
+    characterClass: "",
+    level: 1,
+    description: "",
+    isPublic: true,
+  });
+
+  return (
+    <main>
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+        }}
+      >
+        <div>
+          <label htmlFor="name">Imię postaci</label>
+          <input
+            id="name"
+            type="text"
+            name="name"
+            value={formData.name}
+            onChange={(event) =>
+              setFormData({ ...formData, name: event.target.value })
+            }
+          />
+        </div>
+
+        <div>
+          <label htmlFor="race">Rasa</label>
+          <select
+            id="race"
+            name="race"
+            value={formData.race}
+            onChange={(event) =>
+              setFormData({ ...formData, race: event.target.value })
+            }
+          >
+            <option value="">Wybierz rasę</option>
+            <option value="Człowiek">Człowiek</option>
+            <option value="Elf">Elf</option>
+            <option value="Krasnolud">Krasnolud</option>
+            <option value="Ork">Ork</option>
+          </select>
+        </div>
+
+        <div>
+          <label htmlFor="characterClass">Klasa</label>
+          <select
+            id="characterClass"
+            name="characterClass"
+            value={formData.characterClass}
+            onChange={(event) =>
+              setFormData({
+                ...formData,
+                characterClass: event.target.value,
+              })
+            }
+          >
+            <option value="">Wybierz klasę</option>
+            <option value="Wojownik">Wojownik</option>
+            <option value="Mag">Mag</option>
+            <option value="Łucznik">Łucznik</option>
+          </select>
+        </div>
+
+        <div>
+          <label htmlFor="level">Poziom</label>
+          <input
+            id="level"
+            type="number"
+            name="level"
+            min="1"
+            max="100"
+            value={formData.level}
+            onChange={(event) =>
+              setFormData({
+                ...formData,
+                level: Number(event.target.value),
+              })
+            }
+          />
+        </div>
+
+        <div>
+          <label htmlFor="description">Opis</label>
+          <textarea
+            id="description"
+            name="description"
+            maxLength={200}
+            value={formData.description}
+            onChange={(event) =>
+              setFormData({
+                ...formData,
+                description: event.target.value,
+              })
+            }
+          />
+        </div>
+
+        <label>
+          <input
+            type="checkbox"
+            name="isPublic"
+            checked={formData.isPublic}
+            onChange={(event) =>
+              setFormData({
+                ...formData,
+                isPublic: event.target.checked,
+              })
+            }
+          />
+          Postać publiczna
+        </label>
+
+        <button type="submit">Utwórz postać</button>
+      </form>
+    </main>
+  );
+}
+
+function App() {
+  return <CharacterForm />;
+}
+
+export default App;
