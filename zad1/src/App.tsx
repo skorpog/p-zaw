@@ -19,6 +19,41 @@ function CharacterForm() {
     isPublic: true,
   });
 
+  function handleChange(
+    event: React.ChangeEvent<
+      HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+    >
+  ) {
+    const { name } = event.target;
+    const target = event.target;
+
+    if (target instanceof HTMLInputElement) {
+      setFormData((previous) => ({
+        ...previous,
+        [name]:
+          target.type === "checkbox"
+            ? target.checked
+            : target.type === "number"
+              ? Number(target.value)
+              : target.value,
+      }));
+    }
+
+    if (target instanceof HTMLSelectElement) {
+      setFormData((previous) => ({
+        ...previous,
+        [name]: target.value,
+      }));
+    }
+
+    if (target instanceof HTMLTextAreaElement) {
+      setFormData((previous) => ({
+        ...previous,
+        [name]: target.value,
+      }));
+    }
+  }
+
   return (
     <main>
       <form
@@ -33,9 +68,7 @@ function CharacterForm() {
             type="text"
             name="name"
             value={formData.name}
-            onChange={(event) =>
-              setFormData({ ...formData, name: event.target.value })
-            }
+            onChange={handleChange}
           />
         </div>
 
@@ -45,9 +78,7 @@ function CharacterForm() {
             id="race"
             name="race"
             value={formData.race}
-            onChange={(event) =>
-              setFormData({ ...formData, race: event.target.value })
-            }
+            onChange={handleChange}
           >
             <option value="">Wybierz rasę</option>
             <option value="Człowiek">Człowiek</option>
@@ -63,12 +94,7 @@ function CharacterForm() {
             id="characterClass"
             name="characterClass"
             value={formData.characterClass}
-            onChange={(event) =>
-              setFormData({
-                ...formData,
-                characterClass: event.target.value,
-              })
-            }
+            onChange={handleChange}
           >
             <option value="">Wybierz klasę</option>
             <option value="Wojownik">Wojownik</option>
@@ -86,12 +112,7 @@ function CharacterForm() {
             min="1"
             max="100"
             value={formData.level}
-            onChange={(event) =>
-              setFormData({
-                ...formData,
-                level: Number(event.target.value),
-              })
-            }
+            onChange={handleChange}
           />
         </div>
 
@@ -102,12 +123,7 @@ function CharacterForm() {
             name="description"
             maxLength={200}
             value={formData.description}
-            onChange={(event) =>
-              setFormData({
-                ...formData,
-                description: event.target.value,
-              })
-            }
+            onChange={handleChange}
           />
         </div>
 
@@ -116,12 +132,7 @@ function CharacterForm() {
             type="checkbox"
             name="isPublic"
             checked={formData.isPublic}
-            onChange={(event) =>
-              setFormData({
-                ...formData,
-                isPublic: event.target.checked,
-              })
-            }
+            onChange={handleChange}
           />
           Postać publiczna
         </label>
