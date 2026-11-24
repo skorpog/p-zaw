@@ -9,6 +9,8 @@ interface FormData {
   isPublic: boolean;
 }
 
+type FormErrors = Partial<Record<keyof FormData, string>>;
+
 function CharacterForm() {
   const [formData, setFormData] = useState<FormData>({
     name: "",
@@ -18,6 +20,8 @@ function CharacterForm() {
     description: "",
     isPublic: true,
   });
+
+  const [errors, setErrors] = useState<FormErrors>({});
 
   function handleChange(
     event: React.ChangeEvent<
@@ -54,13 +58,42 @@ function CharacterForm() {
     }
   }
 
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    const newErrors: FormErrors = {};
+    const nameLength = formData.name.trim().length;
+
+    if (nameLength < 3 || nameLength > 20) {
+      newErrors.name = "Imię musi mieć od 3 do 20 znaków.";
+    }
+
+    if (formData.race === "") {
+      newErrors.race = "Wybierz rasę.";
+    }
+
+    if (formData.characterClass === "") {
+      newErrors.characterClass = "Wybierz klasę.";
+    }
+
+    if (
+      !Number.isInteger(formData.level) ||
+      formData.level < 1 ||
+      formData.level > 100
+    ) {
+      newErrors.level = "Poziom musi być liczbą całkowitą od 1 do 100.";
+    }
+
+    if (formData.description.length > 200) {
+      newErrors.description = "Opis może mieć maksymalnie 200 znaków.";
+    }
+
+    setErrors(newErrors);
+  }
+
   return (
     <main>
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-        }}
-      >
+      <form onSubmit={handleSubmit} noValidate>
         <div>
           <label htmlFor="name">Imię postaci</label>
           <input
@@ -69,7 +102,9 @@ function CharacterForm() {
             name="name"
             value={formData.name}
             onChange={handleChange}
+            style={{ borderColor: errors.name ? "red" : undefined }}
           />
+          {errors.name && <p style={{ color: "red" }}>{errors.name}</p>}
         </div>
 
         <div>
@@ -79,6 +114,7 @@ function CharacterForm() {
             name="race"
             value={formData.race}
             onChange={handleChange}
+            style={{ borderColor: errors.race ? "red" : undefined }}
           >
             <option value="">Wybierz rasę</option>
             <option value="Człowiek">Człowiek</option>
@@ -86,6 +122,7 @@ function CharacterForm() {
             <option value="Krasnolud">Krasnolud</option>
             <option value="Ork">Ork</option>
           </select>
+          {errors.race && <p style={{ color: "red" }}>{errors.race}</p>}
         </div>
 
         <div>
@@ -95,12 +132,18 @@ function CharacterForm() {
             name="characterClass"
             value={formData.characterClass}
             onChange={handleChange}
+            style={{
+              borderColor: errors.characterClass ? "red" : undefined,
+            }}
           >
             <option value="">Wybierz klasę</option>
             <option value="Wojownik">Wojownik</option>
             <option value="Mag">Mag</option>
             <option value="Łucznik">Łucznik</option>
           </select>
+          {errors.characterClass && (
+            <p style={{ color: "red" }}>{errors.characterClass}</p>
+          )}
         </div>
 
         <div>
@@ -113,7 +156,9 @@ function CharacterForm() {
             max="100"
             value={formData.level}
             onChange={handleChange}
+            style={{ borderColor: errors.level ? "red" : undefined }}
           />
+          {errors.level && <p style={{ color: "red" }}>{errors.level}</p>}
         </div>
 
         <div>
@@ -124,7 +169,11 @@ function CharacterForm() {
             maxLength={200}
             value={formData.description}
             onChange={handleChange}
+            style={{ borderColor: errors.description ? "red" : undefined }}
           />
+          {errors.description && (
+            <p style={{ color: "red" }}>{errors.description}</p>
+          )}
         </div>
 
         <label>
